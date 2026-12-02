@@ -36,16 +36,3 @@ New content is picked up by the next build — no backend to touch.
 - Logo: `src/components/Logo.astro` — placeholder, swap when the real falcon mark arrives
 - Search & filters: Pagefind + vanilla-TS islands on the archive pages (`SearchBar.astro`,
   `FilterPanel.astro`) — no frontend framework anywhere
-
-## Deployment
-
-Production runs on **Cloudflare Pages** connected to this repository:
-push to `main` → automatic build (`npm run build`, includes the Pagefind search
-index) → deploy. Pull requests get their own preview URLs.
-
-Infrastructure/ops runbooks (VPS fallback plan, backups, monitoring) live in a
-separate private repository — ask a team admin for access.
-
-## Commands reference
-
-See the top of this file; ops scripts are in the private ops repository.
