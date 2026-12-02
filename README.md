@@ -1,11 +1,5 @@
 # TalonSec — Official Website
 
-Research-driven cybersecurity & CTF team site. Static-first, built with Astro.
-
-> **Status:** Phases 1–5 complete — planning, design, search/filters, QA, and deployment
-> configuration. All content in `src/content/` is **demonstration data** until replaced
-> with real material. Production domain is a placeholder (`talonsec.example`).
-
 ## Stack
 
 - [Astro](https://astro.build) — static output, zero server runtime
