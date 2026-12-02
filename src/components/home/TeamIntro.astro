@@ -1,0 +1,40 @@
+---
+/**
+ * Short team introduction — editorial two-column block.
+ * Content lives in the page via slot; this component is the composition.
+ */
+interface Props {
+  index?: string;
+  kicker: string;
+  title: string;
+  body: string;
+  linkHref: string;
+  linkLabel: string;
+}
+const { index = '01', kicker, title, body, linkHref, linkLabel } = Astro.props;
+---
+
+<section class="border-b border-line">
+  <div class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+    <div class="flex items-baseline gap-4">
+      <span class="label-mono text-accent-bright" dir="ltr">{index}</span>
+      <h2 class="label-mono text-muted">{kicker}</h2>
+      <span class="h-px flex-1 self-center bg-line" aria-hidden="true"></span>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
+      <h3 class="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+        {title}
+      </h3>
+      <div class="flex flex-col justify-center gap-5 border-s-2 border-accent ps-6">
+        <p class="leading-relaxed text-muted">{body}</p>
+        <a
+          href={linkHref}
+          class="label-mono text-accent-bright transition-colors duration-150 hover:text-ink"
+        >
+          {linkLabel} →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

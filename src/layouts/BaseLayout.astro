@@ -1,0 +1,88 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@/styles/global.css';
+
+import Navbar from '@/components/layout/Navbar.astro';
+import MobileNavigation from '@/components/layout/MobileNavigation.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { type Locale } from '@/i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  locale?: Locale;
+  ogImage?: string;
+  /** URL of the equivalent page in the other locale, for hreflang. */
+  alternateUrl?: string;
+}
+
+const {
+  title,
+  description,
+  locale = 'en',
+  ogImage = '/og.png',
+  alternateUrl,
+} = Astro.props;
+
+const dir = 'ltr'; // both locales are Latin-script, left-to-right
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
+const ogLocale = locale === 'vi' ? 'vi_VN' : 'en_US';
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {alternateUrl && <link rel="alternate" hreflang={locale === 'en' ? 'vi' : 'en'} href={alternateUrl} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TalonSec" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <meta name="theme-color" content="#111111" />
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-base text-ink">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:border focus:border-accent focus:bg-surface focus:px-4 focus:py-2 focus:text-sm"
+    >
+      {locale === 'vi' ? 'Bỏ qua đến nội dung' : 'Skip to content'}
+    </a>
+
+    <Navbar locale={locale}>
+      <MobileNavigation locale={locale} />
+    </Navbar>
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+  </body>
+</html>

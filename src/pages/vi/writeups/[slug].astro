@@ -1,0 +1,76 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { getWriteups, getTranslation, slugOf } from '@/lib/content';
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import ArticleMetadata, { type MetadataRow } from '@/components/content/ArticleMetadata.astro';
+import RelatedArticles from '@/components/content/RelatedArticles.astro';
+import DemoBadge from '@/components/ui/DemoBadge.astro';
+import { getUI, formatDate, localePath, type Locale } from '@/i18n/ui';
+
+export async function getStaticPaths() {
+  const writeups = await getWriteups('vi');
+  return writeups.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
+}
+
+type Props = { entry: CollectionEntry<'writeups'> };
+const { entry } = Astro.props as Props;
+const locale: Locale = 'vi';
+const t = getUI(locale);
+const { title, description, category, competition, difficulty, author, publishedAt, updatedAt, tags, demo } = entry.data;
+
+const { Content, headings } = await render(entry);
+
+const translation = await getTranslation('writeups', entry, 'en');
+const translationHref = translation ? localePath(`/writeups/${slugOf(translation)}`, 'en') : undefined;
+
+const authors = Array.isArray(author) ? author.join(', ') : author;
+const rows: MetadataRow[] = [
+  {
+    label: t['meta.published'],
+    value: formatDate(publishedAt, locale),
+    meta: 'date',
+    datetime: publishedAt.toISOString(),
+  },
+];
+if (updatedAt) rows.push({ label: t['meta.updated'], value: formatDate(updatedAt, locale) });
+rows.push(
+  { label: t['meta.category'], value: category, filter: 'category' },
+  { label: t['meta.author'], value: authors, filter: 'author' }
+);
+if (competition) rows.push({ label: t['meta.competition'], value: competition, filter: 'competition' });
+if (difficulty) rows.push({ label: t['meta.difficulty'], value: difficulty, filter: 'difficulty' });
+if (tags.length > 0) rows.push({ label: t['meta.tags'], value: tags.join(', ') });
+---
+
+<ArticleLayout
+  title={title}
+  description={description}
+  locale={locale}
+  alternateUrl={translationHref}
+  breadcrumbs={[
+    { label: t['nav.home'], href: localePath('/', locale) },
+    { label: t['nav.writeups'], href: localePath('/writeups', locale) },
+    { label: title },
+  ]}
+  headings={headings}
+>
+  <Fragment slot="header-meta">
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      {demo && <DemoBadge />}
+      {translation && (
+        <a
+          href={translationHref}
+          hreflang="en"
+          class="label-mono border border-line px-2.5 py-1 text-muted transition-colors duration-150 hover:border-accent hover:text-ink"
+        >
+          {t['article.readInEn']} →
+        </a>
+      )}
+    </div>
+  </Fragment>
+
+  <ArticleMetadata rows={rows} locale={locale} slot="header-meta" />
+
+  <Content />
+</ArticleLayout>

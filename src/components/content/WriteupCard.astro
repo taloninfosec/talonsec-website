@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getUI, formatDate, localePath, type Locale } from '@/i18n/ui';
+import { slugOf } from '@/lib/content';
+import CategoryBadge from '@/components/ui/CategoryBadge.astro';
+import DemoBadge from '@/components/ui/DemoBadge.astro';
+
+interface Props {
+  entry: CollectionEntry<'writeups'>;
+  /** Page locale — used for labels; the card links to the entry's own locale. */
+  locale?: Locale;
+}
+const { entry, locale = 'en' } = Astro.props;
+const t = getUI(locale);
+const { title, description, category, competition, difficulty, author, publishedAt, demo } = entry.data;
+
+const href = localePath(`/writeups/${slugOf(entry)}`, entry.data.locale);
+const authors = Array.isArray(author) ? author.join(', ') : author;
+---
+
+<article
+  class="group border border-line bg-card transition-colors duration-150 hover:border-accent"
+  data-archive-item
+  data-category={category}
+  data-difficulty={difficulty ?? ''}
+  data-competition={competition ?? ''}
+>
+  <div class="flex h-full flex-col p-5">
+    <div class="flex items-center justify-between gap-3">
+      <CategoryBadge category={category} />
+      {demo && <DemoBadge />}
+    </div>
+
+    <h3 class="mt-3 font-display text-lg font-semibold leading-snug">
+      <a href={href} class="text-ink transition-colors duration-150 group-hover:text-accent-bright">
+        {title}
+      </a>
+    </h3>
+
+    <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{description}</p>
+
+    <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-muted" dir="ltr">
+      {competition && <span class="font-mono">{competition}</span>}
+      {competition && <span aria-hidden="true" class="text-line">·</span>}
+      {difficulty && <span class="font-mono uppercase">{difficulty}</span>}
+      {difficulty && <span aria-hidden="true" class="text-line">·</span>}
+      <span>{t['card.by']} {authors}</span>
+      <span class="ms-auto font-mono">{formatDate(publishedAt, locale)}</span>
+    </div>
+  </div>
+</article>

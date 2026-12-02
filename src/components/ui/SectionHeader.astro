@@ -1,0 +1,27 @@
+---
+/**
+ * Editorial index motif:
+ *   01 / RESEARCH ────────────────────────────── VIEW ALL →
+ */
+interface Props {
+  index: string;
+  label: string;
+  href?: string;
+  linkLabel?: string;
+}
+const { index, label, href, linkLabel } = Astro.props;
+---
+
+<div class="flex items-baseline gap-4">
+  <span class="label-mono text-accent-bright" dir="ltr">{index}</span>
+  <h2 class="label-mono text-ink">{label}</h2>
+  <span class="h-px flex-1 self-center bg-line" aria-hidden="true"></span>
+  {href && (
+    <a
+      href={href}
+      class="label-mono shrink-0 text-muted transition-colors duration-150 hover:text-accent-bright"
+    >
+      {linkLabel} →
+    </a>
+  )}
+</div>

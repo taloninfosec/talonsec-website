@@ -1,0 +1,50 @@
+---
+import { getResearch } from '@/lib/content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SearchBar from '@/components/ui/SearchBar.astro';
+import FilterPanel from '@/components/ui/FilterPanel.astro';
+import ResearchCard from '@/components/content/ResearchCard.astro';
+import { getUI } from '@/i18n/ui';
+
+const locale = 'en';
+const t = getUI(locale);
+const research = await getResearch(locale);
+
+const categories = [
+  'vuln-research',
+  'source-analysis',
+  'web',
+  'reverse-engineering',
+  'tooling',
+  'investigation',
+];
+---
+
+<BaseLayout title={`${t['research.title']} — TalonSec`} description={t['research.description']} locale={locale}>
+  <div class="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+    <header class="max-w-2xl">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">{t['research.title']}</h1>
+      <p class="mt-4 leading-relaxed text-muted">{t['research.description']}</p>
+    </header>
+
+    <div class="mt-10 border border-line bg-surface p-5">
+      <SearchBar locale={locale} mode="research" />
+      <FilterPanel categories={categories} difficulties={[]} competitions={[]} locale={locale} />
+    </div>
+
+    <div data-archive-meta>
+      <p class="label-mono mt-10 text-muted" dir="ltr">
+        $ ls research | wc -l → <span data-archive-count>{research.length}</span> · {t['writeups.sortNote']}
+      </p>
+      <p data-archive-empty class="hidden border border-dashed border-accent px-4 py-3 text-sm text-accent-bright">
+        {t['archive.empty']}
+      </p>
+    </div>
+
+    <div data-archive class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {research.map((entry) => (
+        <ResearchCard entry={entry} locale={locale} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

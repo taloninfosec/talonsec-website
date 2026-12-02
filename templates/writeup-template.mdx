@@ -1,0 +1,54 @@
+---
+# ════════════════════════════════════════════════════════════════
+# CTF WRITEUP TEMPLATE — copy this file, rename it, fill it in.
+# File name becomes the URL: my-challenge.mdx → /writeups/my-challenge
+# ════════════════════════════════════════════════════════════════
+
+title: "Challenge Name: A Short Descriptive Subtitle"
+description: "One or two sentences shown on cards and in search results."
+locale: en                    # 'en' or 'vi'
+category: web                 # web | pwn | crypto | forensics | osint | misc
+competition: DemoCTF 2026     # exact event name
+difficulty: medium            # easy | medium | hard | insane
+author: your-handle           # or a list: ["handle-a", "handle-b"]
+publishedAt: 2026-11-29
+# updatedAt: 2026-12-01
+tags: [recon, sqli]
+featured: false               # true → shown in the homepage "Research"-style picks
+draft: false                  # true → invisible on the site, still builds
+
+# Link an existing translation (both files must use the same key):
+# translationKey: my-challenge
+---
+
+## Introduction
+
+Set the scene: what was the challenge, what did it look like at first glance.
+
+## Initial Analysis
+
+Recon steps, first observations. Show commands and output.
+
+```bash
+ffuf -u https://challenge.example.com/FUZZ -w common.txt
+```
+
+## Investigation
+
+The path to the solution, including dead ends — failed attempts teach too.
+
+## Solution
+
+The working exploit/payload, with the flag redacted if the event forbids sharing.
+
+## Root Cause
+
+Why the bug existed. This is the section that makes writeups worth reading.
+
+## Lessons Learned
+
+Two or three bullets. Short.
+
+## References
+
+- [Relevant external resource](https://example.com)

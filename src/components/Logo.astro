@@ -1,0 +1,27 @@
+---
+/**
+ * TalonSec logo — official Talon InfoSec lockup (falcon + wordmark).
+ * Source: brand/hero.webp → trimmed → public/logo-nav.webp
+ */
+import { localePath, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+  class?: string;
+}
+const { locale = 'en', class: className } = Astro.props;
+---
+
+<a
+  href={localePath('/', locale)}
+  class={`group inline-flex items-center ${className ?? ''}`}
+  aria-label="TalonSec — home"
+>
+  <img
+    src="/logo-nav.webp"
+    alt=""
+    width="106"
+    height="44"
+    class="h-10 w-auto sm:h-11 transition-opacity duration-150 group-hover:opacity-80"
+  />
+</a>

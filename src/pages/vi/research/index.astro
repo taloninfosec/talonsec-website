@@ -1,0 +1,79 @@
+---
+import { getResearch, slugOf } from '@/lib/content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SearchBar from '@/components/ui/SearchBar.astro';
+import FilterPanel from '@/components/ui/FilterPanel.astro';
+import ResearchCard from '@/components/content/ResearchCard.astro';
+import { getUI } from '@/i18n/ui';
+
+const locale = 'vi';
+const t = getUI(locale);
+const [viResearch, enResearch] = await Promise.all([getResearch('vi'), getResearch('en')]);
+
+const categories = [
+  'vuln-research',
+  'source-analysis',
+  'web',
+  'reverse-engineering',
+  'tooling',
+  'investigation',
+];
+---
+
+<BaseLayout title={`${t['research.title']} — TalonSec`} description={t['research.description']} locale={locale} alternateUrl="/research">
+  <div class="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+    <header class="max-w-2xl">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">{t['research.title']}</h1>
+      <p class="mt-4 leading-relaxed text-muted">{t['research.description']}</p>
+    </header>
+
+    <div class="mt-10 border border-line bg-surface p-5">
+      <SearchBar locale={locale} mode="research" />
+      <FilterPanel categories={categories} difficulties={[]} competitions={[]} locale={locale} />
+    </div>
+
+    {viResearch.length > 0 && (
+      <>
+        <div data-archive-meta>
+          <p class="label-mono mt-10 text-muted" dir="ltr">
+            $ ls research | wc -l → <span data-archive-count>{viResearch.length}</span> · {t['writeups.sortNote']}
+          </p>
+          <p data-archive-empty class="hidden border border-dashed border-accent px-4 py-3 text-sm text-accent-bright">
+            {t['archive.empty']}
+          </p>
+        </div>
+
+        <div data-archive class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {viResearch.map((entry) => (
+            <ResearchCard entry={entry} locale={locale} />
+          ))}
+        </div>
+      </>
+    )}
+
+    {enResearch.length > 0 && (
+      <section class="mt-14 border-t border-line pt-8">
+        <h2 class="label-mono text-muted">{t['home.enArchiveNote']}</h2>
+        <ul class="mt-5 divide-y divide-line">
+          {enResearch.map((entry) => (
+            <li>
+              <a
+                href={`/research/${slugOf(entry)}`}
+                class="group flex flex-wrap items-center gap-3 py-4"
+                hreflang="en"
+              >
+                <span class="label-mono border border-line px-2 py-0.5 text-muted">EN</span>
+                <span class="font-display text-base font-medium text-ink transition-colors duration-150 group-hover:text-accent-bright">
+                  {entry.data.title}
+                </span>
+                <span class="ms-auto font-mono text-xs text-muted" dir="ltr">
+                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(entry.data.publishedAt)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>

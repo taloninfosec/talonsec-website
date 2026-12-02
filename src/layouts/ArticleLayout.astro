@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import TableOfContents from '@/components/content/TableOfContents.astro';
+import type { Locale } from '@/i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  locale?: Locale;
+  breadcrumbs: { label: string; href?: string }[];
+  headings: { depth: number; slug: string; text: string }[];
+  alternateUrl?: string;
+}
+
+const { title, description, locale = 'en', breadcrumbs, headings, alternateUrl } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} locale={locale} alternateUrl={alternateUrl}>
+  <div class="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
+    <div class="mt-10 xl:mt-14">
+      <Breadcrumbs items={breadcrumbs} />
+    </div>
+
+    <div class="mt-8 xl:mt-10 xl:grid xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-14">
+      <article
+        class="min-w-0 max-w-[800px]"
+        data-pagefind-body
+      >
+        <header class="border-b border-line pb-8">
+          <h1 class="font-display text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+            {title}
+          </h1>
+          <slot name="header-meta" />
+        </header>
+
+        <!-- Mobile TOC -->
+        <details class="mt-6 border border-line bg-surface xl:hidden" data-pagefind-ignore>
+          <summary class="cursor-pointer px-4 py-3">
+            <span class="label-mono text-muted">
+              {locale === 'vi' ? 'Trong trang này' : 'On this page'}
+            </span>
+          </summary>
+          <div class="px-4 pb-4 pt-1">
+            <TableOfContents headings={headings} locale={locale} />
+          </div>
+        </details>
+
+        <div class="prose prose-talon mt-8 max-w-none">
+          <slot />
+        </div>
+
+        <slot name="footer" />
+      </article>
+
+      <!-- Desktop sticky TOC -->
+      <aside class="hidden xl:block">
+        <div class="sticky top-24">
+          <TableOfContents headings={headings} locale={locale} />
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

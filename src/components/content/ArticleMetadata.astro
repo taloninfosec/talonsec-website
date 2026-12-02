@@ -1,0 +1,35 @@
+---
+import { getUI, type Locale } from '@/i18n/ui';
+
+export interface MetadataRow {
+  label: string;
+  value: string;
+  /** Pagefind filter key — makes this value filterable in archive search. */
+  filter?: string;
+  /** Pagefind meta key (e.g. "date"). */
+  meta?: string;
+  datetime?: string;
+}
+
+interface Props {
+  rows: MetadataRow[];
+  locale?: Locale;
+}
+const { rows, locale = 'en' } = Astro.props;
+const t = getUI(locale);
+---
+
+<dl class="my-8 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2" dir="auto">
+  {rows.map((row) => (
+    <div class="bg-surface px-4 py-3">
+      <dt class="label-mono text-muted">{row.label}</dt>
+      <dd
+        class="mt-1 text-sm text-ink"
+        data-pagefind-filter={row.filter}
+        data-pagefind-meta={row.meta}
+      >
+        {row.datetime ? <time datetime={row.datetime}>{row.value}</time> : row.value}
+      </dd>
+    </div>
+  ))}
+</dl>

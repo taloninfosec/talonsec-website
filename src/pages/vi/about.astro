@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Giới thiệu — TalonSec"
+  description="Về TalonSec, giá trị cốt lõi của đội ngũ, cũng như cách chúng tôi tiếp cận nghiên cứu bảo mật và thi đấu CTF."
+  locale="vi"
+  alternateUrl="/about"
+>
+  <div class="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
+    <header class="border-b border-line pb-8">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">Giới thiệu</h1>
+      <p class="mt-4 font-display text-xl text-muted">Strike Beyond the Surface.</p>
+    </header>
+
+    <div class="prose prose-talon mt-10 max-w-none">
+      <h2>Về chúng tôi</h2>
+      <p>
+        TalonSec là một đội ngũ nghiên cứu bảo mật và thi đấu CTF độc lập. Chúng tôi gắn kết với
+        nhau bởi một thói quen chung: bóc tách hệ thống để hiểu cách chúng thực sự vận hành — rồi
+        ghi chép lại những gì khám phá được. Ngay từ đầu, đội ngũ đã lấy nghiên cứu làm trọng tâm.
+        Thành tích thi đấu rất đáng quý, nhưng những tài liệu đúc kết lại mới là giá trị trường tồn
+        hơn bất kỳ bảng xếp hạng nào.
+      </p>
+
+      <h2>Sứ mệnh của chúng tôi</h2>
+      <p>
+        Thi đấu nghiêm túc, nghiên cứu trung thực và chia sẻ những giá trị thực tiễn. Chúng tôi kỳ
+        vọng mỗi bài giải và bài nghiên cứu trên trang này đều đủ rõ ràng để người đọc có thể theo
+        dõi, tái hiện và phản biện. Nếu một tài liệu chưa thể thuyết phục được những độc giả khó tính
+        nhất, nghĩa là nó vẫn chưa hoàn thiện.
+      </p>
+
+      <h2>Triết lý nghiên cứu</h2>
+      <ul>
+        <li>
+          <strong>Phương pháp quan trọng hơn trực giác.</strong> Chúng tôi luôn trình bày phương
+          pháp tiếp cận trước khi đưa ra kết luận, để mọi kết quả đều có thể kiểm chứng thay vì chỉ
+          dựa vào niềm tin.
+        </li>
+        <li>
+          <strong>Nguyên nhân gốc rễ quan trọng hơn mẹo vặt.</strong> Một cách giải chỉ chạy được
+          một lần chỉ dừng lại ở mức ghi chú; một lời giải chỉ ra được bản chất lỗ hổng mới xứng đáng
+          là một bài viết hoàn chỉnh.
+        </li>
+        <li>
+          <strong>Tách bạch giữa khẳng định và suy đoán.</strong> Những phát hiện đã xác thực luôn
+          được phân định rõ ràng. Mọi giả thuyết chỉ dừng ở mức giả thuyết cho đến khi được kiểm
+          chứng thực tế.
+        </li>
+      </ul>
+
+      <h2>Cách tiếp cận các giải CTF</h2>
+      <p>
+        Chúng tôi xem các giải đấu là môi trường rèn luyện và nguồn tư liệu thực chiến quý giá. Sau
+        mỗi giải, đội ngũ đều tổng hợp và đăng tải những thử thách giàu tính học thuật — kèm theo
+        lời giải chi tiết, bao gồm cả những hướng tiếp cận từng thất bại. Nhãn độ khó dùng để đánh
+        giá mức độ của bài thi, chứ không phải để phân loại người đọc.
+      </p>
+
+      <h2>Nguyên tắc kỹ thuật</h2>
+      <ul>
+        <li>Viết để chia sẻ với đồng nghiệp, không phải để phô trương.</li>
+        <li>Cung cấp đầy đủ công cụ, phiên bản và câu lệnh cần thiết để người đọc có thể tái hiện.</li>
+        <li>Chỉ công bố những gì đủ cơ sở kiểm chứng; giữ lại những nội dung chưa được xác thực.</li>
+      </ul>
+
+      <h2>Cam kết nghiên cứu có trách nhiệm</h2>
+      <p>
+        Chúng tôi tuân thủ quy trình công bố lỗ hổng có phối hợp (coordinated disclosure). Mọi chi
+        tiết về lỗ hổng ảnh hưởng đến hệ thống đang vận hành chỉ được công khai sau khi đã có bản
+        vá, hoặc chủ động giữ kín — và trạng thái này luôn được hiển thị rõ ràng ngay trên bài
+        viết. Chúng tôi tuyệt đối không tiết lộ thông tin xác thực, dữ liệu riêng tư hay bất kỳ nội
+        dung nào có thể đẩy các hệ thống chưa vá lỗi vào tình thế rủi ro.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

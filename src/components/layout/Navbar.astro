@@ -1,0 +1,60 @@
+---
+import Logo from '@/components/Logo.astro';
+import { getUI, localePath, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const t = getUI(locale);
+
+const links = [
+  { href: '/', key: 'nav.home' },
+  { href: '/writeups', key: 'nav.writeups' },
+  { href: '/research', key: 'nav.research' },
+  { href: '/team', key: 'nav.team' },
+  { href: '/about', key: 'nav.about' },
+] as const;
+
+const current = Astro.url.pathname;
+const isActive = (href: string) => {
+  const target = localePath(href, locale);
+  if (target === localePath('/', locale)) return current === target;
+  return current === target || current.startsWith(target + '/');
+};
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-base/90 backdrop-blur">
+  <div class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+    <Logo locale={locale} />
+
+    <!-- Desktop nav -->
+    <nav aria-label="Primary" class="hidden items-center gap-7 md:flex">
+      {links.map((link) => (
+        <a
+          href={localePath(link.href, locale)}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+          class={`label-mono transition-colors duration-150 ${
+            isActive(link.href)
+              ? 'text-accent-bright'
+              : 'text-muted hover:text-ink'
+          }`}
+        >
+          {t[link.key]}
+        </a>
+      ))}
+
+      <!-- Language switch -->
+      <a
+        href={locale === 'en' ? '/vi/' : '/'}
+        hreflang={locale === 'en' ? 'vi' : 'en'}
+        class="label-mono border border-line px-2 py-1 text-muted transition-colors duration-150 hover:border-accent hover:text-ink"
+        aria-label={locale === 'en' ? 'Switch to Vietnamese' : 'Chuyển sang tiếng Anh'}
+      >
+        {locale === 'en' ? 'VI' : 'EN'}
+      </a>
+    </nav>
+
+    <slot />
+  </div>
+</header>

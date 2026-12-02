@@ -1,0 +1,158 @@
+---
+import { getUI, localePath, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const t = getUI(locale);
+
+const focusItems = [
+  'Capture The Flag Competitions',
+  'Vulnerability Research',
+  'Security Analysis',
+  'Technical Writeups',
+  'Knowledge Sharing',
+];
+---
+
+<style>
+  /* Subtle terminal cursor — disabled for users who prefer reduced motion */
+  .terminal-cursor {
+    animation: cursor-blink 1.2s steps(1) infinite;
+  }
+  @keyframes cursor-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .terminal-cursor {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Unicode scramble, word-by-word: each word cycles through random glyphs,
+   * settles into place, then the next word begins. Server-rendered text is the
+   * source of truth — the animation overlays it, so SEO and no-JS are safe.
+   */
+  const GLYPHS = 'Ø×Þ∆§¤¥Æ▚▞░▒▓«»‹›≠≈√∴□◆◇※†⊥⌐∪∩';
+  const WORD_MS = 520; // scramble+settle time per word
+  const LINE_STAGGER = 350;
+
+  const titles = Array.from(document.querySelectorAll<HTMLElement>('[data-scramble]'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduced) {
+    titles.forEach((el, i) => {
+      const finalText = el.textContent ?? '';
+      const words = finalText.split(' ');
+      const totalMs = words.length * WORD_MS;
+      el.setAttribute('aria-label', finalText);
+      const start = performance.now() + i * LINE_STAGGER;
+
+      const frame = (now: number) => {
+        const elapsed = now - start;
+        if (elapsed < 0) {
+          requestAnimationFrame(frame);
+          return;
+        }
+
+        // Fade the whole line in quickly.
+        el.style.opacity = String(Math.min(elapsed / 300, 1));
+
+        let out = '';
+        words.forEach((word, wi) => {
+          if (wi > 0) out += ' ';
+          const wordStart = wi * WORD_MS;
+          if (elapsed < wordStart) {
+            // Not yet reached: hold space so the layout doesn't shift.
+            out += ' '.repeat(word.length);
+          } else if (elapsed >= wordStart + WORD_MS) {
+            out += word;
+          } else {
+            // Scrambling: settle characters left-to-right inside the word.
+            const t = (elapsed - wordStart) / WORD_MS;
+            const settled = Math.floor(t * 1.25 * word.length);
+            for (let c = 0; c < word.length; c++) {
+              out += c < settled ? word[c] : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+            }
+          }
+        });
+        el.textContent = out;
+
+        if (elapsed < totalMs) {
+          requestAnimationFrame(frame);
+        } else {
+          el.textContent = finalText; // exact restore
+        }
+      };
+
+      requestAnimationFrame(frame);
+    });
+  }
+</script>
+
+<section class="border-b border-line">
+  <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+    <div class="grid gap-12 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16 lg:py-24">
+      <!-- Primary: headline + CTAs -->
+      <div class="max-w-2xl">
+        <p class="label-mono text-accent-bright">{t['hero.kicker']}</p>
+
+        <h1 class="mt-5 font-display font-bold leading-[0.95] tracking-tight">
+          <span class="block text-5xl text-ink" data-scramble>{t['hero.titleA']}</span>
+          <span class="block text-5xl text-accent-bright" data-scramble>{t['hero.titleB']}</span>
+        </h1>
+
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">{t['hero.desc']}</p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href={localePath('/writeups', locale)}
+            class="inline-flex h-12 items-center bg-accent px-6 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-bright"
+          >
+            {t['hero.ctaWriteups']}
+          </a>
+          <a
+            href={localePath('/research', locale)}
+            class="inline-flex h-12 items-center border border-line px-6 text-sm text-ink transition-colors duration-150 hover:border-accent"
+          >
+            {t['hero.ctaResearch']}
+          </a>
+        </div>
+      </div>
+
+      <!-- Secondary: operating focus — terminal window -->
+      <aside
+        class="overflow-hidden self-start rounded-sm border border-line bg-[#0c0c0c]"
+        aria-label={t['hero.asideLabel']}
+      >
+        <div class="flex items-center gap-2 border-b border-line bg-surface px-4 py-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-accent/80" aria-hidden="true"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-line" aria-hidden="true"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-line" aria-hidden="true"></span>
+          <span class="label-mono ms-2 text-muted" dir="ltr">talonsec@ops:~</span>
+        </div>
+
+        <div class="px-5 py-4 font-mono text-[13px] leading-7" dir="ltr">
+          <p class="text-muted"><span class="text-accent-bright">$</span> talonsec --focus</p>
+          {focusItems.map((item, i) => (
+            <p class="text-ink">
+              <span class="text-muted">[{String(i + 1).padStart(2, '0')}]</span>
+              <span class="text-accent-bright">›</span>
+              {item}
+            </p>
+          ))}
+          <p class="text-muted">
+            <span class="text-accent-bright">$</span>
+            <span class="terminal-cursor" aria-hidden="true">▊</span>
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

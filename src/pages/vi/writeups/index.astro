@@ -1,0 +1,79 @@
+---
+import { getWriteups, uniqueValues, slugOf } from '@/lib/content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SearchBar from '@/components/ui/SearchBar.astro';
+import FilterPanel from '@/components/ui/FilterPanel.astro';
+import WriteupCard from '@/components/content/WriteupCard.astro';
+import { getUI } from '@/i18n/ui';
+
+const locale = 'vi';
+const t = getUI(locale);
+const [viWriteups, enWriteups] = await Promise.all([getWriteups('vi'), getWriteups('en')]);
+
+const categories = ['web', 'pwn', 'crypto', 'forensics', 'osint', 'misc'];
+const difficulties = uniqueValues(viWriteups, (d) => d.difficulty);
+const competitions = uniqueValues(viWriteups, (d) => d.competition);
+---
+
+<BaseLayout title={`${t['writeups.title']} — TalonSec`} description={t['writeups.description']} locale={locale} alternateUrl="/writeups">
+  <div class="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+    <header class="max-w-2xl">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">{t['writeups.title']}</h1>
+      <p class="mt-4 leading-relaxed text-muted">{t['writeups.description']}</p>
+    </header>
+
+    <div class="mt-10 border border-line bg-surface p-5">
+      <SearchBar locale={locale} mode="writeups" />
+      <FilterPanel
+        categories={categories}
+        difficulties={difficulties}
+        competitions={competitions}
+        locale={locale}
+      />
+    </div>
+
+    {viWriteups.length > 0 && (
+      <>
+        <div data-archive-meta>
+          <p class="label-mono mt-10 text-muted" dir="ltr">
+            $ ls writeups | wc -l → <span data-archive-count>{viWriteups.length}</span> · {t['writeups.sortNote']}
+          </p>
+          <p data-archive-empty class="hidden border border-dashed border-accent px-4 py-3 text-sm text-accent-bright">
+            {t['archive.empty']}
+          </p>
+        </div>
+
+        <div data-archive class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {viWriteups.map((entry) => (
+            <WriteupCard entry={entry} locale={locale} />
+          ))}
+        </div>
+      </>
+    )}
+
+    {enWriteups.length > 0 && (
+      <section class="mt-14 border-t border-line pt-8">
+        <h2 class="label-mono text-muted">{t['home.enArchiveNote']}</h2>
+        <ul class="mt-5 divide-y divide-line">
+          {enWriteups.map((entry) => (
+            <li>
+              <a
+                href={`/writeups/${slugOf(entry)}`}
+                class="group flex flex-wrap items-center gap-3 py-4"
+                hreflang="en"
+              >
+                <span class="label-mono border border-line px-2 py-0.5 text-muted">EN</span>
+                <span class="font-display text-base font-medium text-ink transition-colors duration-150 group-hover:text-accent-bright">
+                  {entry.data.title}
+                </span>
+                <span class="ms-auto font-mono text-xs text-muted" dir="ltr">
+                  {new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(entry.data.publishedAt)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</BaseLayout>

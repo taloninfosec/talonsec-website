@@ -1,0 +1,85 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getUI, type Locale } from '@/i18n/ui';
+
+interface Props {
+  member: CollectionEntry<'members'>;
+  locale?: Locale;
+}
+const { member, locale = 'en' } = Astro.props;
+const t = getUI(locale);
+const { name, handle, role, biography, interests, publicProfiles, avatar, demo } = member.data;
+
+const initials = name
+  .split(' ')
+  .map((w) => w[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase();
+---
+
+<article class="group flex flex-col border border-line bg-card transition-colors duration-150 hover:border-accent">
+  <div class="flex items-start gap-4 p-5">
+    {avatar ? (
+      <img
+        src={avatar}
+        alt={name}
+        width="56"
+        height="56"
+        loading="lazy"
+        class="h-14 w-14 shrink-0 rounded-sm border border-line object-cover"
+      />
+    ) : (
+      <div
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-sm border border-accent/50 bg-surface font-display text-lg font-bold text-accent-bright"
+        aria-hidden="true"
+      >
+        {initials}
+      </div>
+    )}
+
+    <div class="min-w-0">
+      <h3 class="font-display text-base font-semibold text-ink">{name}</h3>
+      <p class="mt-0.5 font-mono text-xs text-accent-bright" dir="ltr">@{handle}</p>
+      <p class="mt-1 text-xs text-muted">{role}</p>
+    </div>
+  </div>
+
+  <p class="grow px-5 pb-4 text-sm leading-relaxed text-muted">{biography}</p>
+
+  {interests.length > 0 && (
+    <div class="px-5 pb-4">
+      <p class="label-mono text-muted">{t['team.interests']}</p>
+      <ul class="mt-2 flex flex-wrap gap-1.5">
+        {interests.map((interest) => (
+          <li class="border border-line px-2 py-0.5 text-xs text-muted" dir="auto">{interest}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {publicProfiles.length > 0 && (
+    <div class="border-t border-line px-5 py-3">
+      <p class="label-mono text-muted">{t['team.profiles']}</p>
+      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        {publicProfiles.map((profile) => (
+          <li>
+            <a
+              href={profile.url}
+              rel="noopener noreferrer"
+              class="text-xs text-muted transition-colors duration-150 hover:text-accent-bright"
+            >
+              {profile.platform} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {demo && (
+    <div class="border-t border-line px-5 py-2">
+      <span class="label-mono text-muted/70">{t['demo.badge']}</span>
+    </div>
+  )}
+</article>

@@ -1,0 +1,52 @@
+---
+import { getWriteups, getResearch, getMembers } from '@/lib/content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroSection from '@/components/home/HeroSection.astro';
+import TeamIntro from '@/components/home/TeamIntro.astro';
+import FeaturedResearch from '@/components/home/FeaturedResearch.astro';
+import LatestWriteups from '@/components/home/LatestWriteups.astro';
+import AchievementSection from '@/components/home/AchievementSection.astro';
+import TeamHighlights from '@/components/home/TeamHighlights.astro';
+import CollaborationCTA from '@/components/home/CollaborationCTA.astro';
+import { getUI } from '@/i18n/ui';
+
+const locale = 'vi';
+const t = getUI(locale);
+
+const [writeups, research, members] = await Promise.all([
+  getWriteups(locale),
+  getResearch(locale),
+  getMembers(),
+]);
+
+const featuredResearch = research.filter((entry) => entry.data.featured);
+const highlightedMembers = members.filter((member) => member.data.featured);
+---
+
+<BaseLayout
+  title="TalonSec — Strike Beyond the Surface."
+  description={t['hero.desc']}
+  locale={locale}
+  alternateUrl="/"
+>
+  <HeroSection locale={locale} />
+
+  <TeamIntro
+    index="01"
+    kicker={t['home.introKicker']}
+    title={t['home.introTitle']}
+    body={t['home.introBody']}
+    linkHref="/ar/about"
+    linkLabel={t['home.introLink']}
+  />
+
+  {featuredResearch.length > 0 && <FeaturedResearch entries={featuredResearch} locale={locale} />}
+
+  {writeups.length > 0 && <LatestWriteups entries={writeups} locale={locale} />}
+
+  <AchievementSection locale={locale} />
+
+  <TeamHighlights members={highlightedMembers} locale={locale} />
+
+  <CollaborationCTA locale={locale} />
+</BaseLayout>

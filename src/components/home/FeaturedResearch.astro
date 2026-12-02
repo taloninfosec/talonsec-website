@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getUI, localePath, type Locale } from '@/i18n/ui';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import ResearchCard from '@/components/content/ResearchCard.astro';
+
+interface Props {
+  entries: CollectionEntry<'research'>[];
+  locale?: Locale;
+}
+const { entries, locale = 'en' } = Astro.props;
+const t = getUI(locale);
+---
+
+{entries.length > 0 && (
+  <section class="border-b border-line">
+    <div class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+      <SectionHeader
+        index="02"
+        label={t['section.research']}
+        href={localePath('/research', locale)}
+        linkLabel={t['section.viewAll']}
+      />
+      <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {entries.slice(0, 3).map((entry) => (
+          <ResearchCard entry={entry} locale={locale} />
+        ))}
+      </div>
+    </div>
+  </section>
+)}

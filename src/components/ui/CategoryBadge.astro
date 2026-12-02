@@ -1,0 +1,16 @@
+---
+/**
+ * Category badge. Category names stay in Latin (technical labels) in both
+ * locales, per the editorial convention chosen for the site.
+ */
+interface Props {
+  category: string;
+  class?: string;
+}
+const { category, class: className } = Astro.props;
+---
+
+<span class={`label-mono inline-flex items-center gap-1.5 text-muted ${className ?? ''}`}>
+  <span class="h-1.5 w-1.5 bg-accent" aria-hidden="true"></span>
+  <span dir="ltr">{category}</span>
+</span>

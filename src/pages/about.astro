@@ -1,0 +1,75 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About — TalonSec"
+  description="About TalonSec — the team's core values and how we approach security research and CTF competition."
+  locale="en"
+  alternateUrl="/vi/about"
+>
+  <div class="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
+    <header class="border-b border-line pb-8">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">About</h1>
+      <p class="mt-4 font-display text-xl text-muted">Strike Beyond the Surface.</p>
+    </header>
+
+    <div class="prose prose-talon mt-10 max-w-none">
+      <h2>Who we are</h2>
+      <p>
+        TalonSec is an independent security research and CTF team. What holds us together is a
+        shared habit: taking systems apart to understand how they actually behave — then writing
+        down what we discover. Research has been the team's center of gravity from the start.
+        Competition results are worth a lot, but the documentation produced along the way is the
+        value that outlasts any scoreboard.
+      </p>
+
+      <h2>Our mission</h2>
+      <p>
+        Compete seriously, research honestly, and share what is practically useful. We expect every
+        writeup and research article on this site to be clear enough for a reader to follow,
+        reproduce, and argue with. If a document cannot yet convince a skeptical reader, it is not
+        finished.
+      </p>
+
+      <h2>Research philosophy</h2>
+      <ul>
+        <li>
+          <strong>Method over intuition.</strong> We present our approach before drawing
+          conclusions, so every result can be verified rather than taken on faith.
+        </li>
+        <li>
+          <strong>Root causes over tricks.</strong> A solution that only works once is a note; a
+          solution that exposes the underlying flaw is what deserves to be called a writeup.
+        </li>
+        <li>
+          <strong>Claims separated from speculation.</strong> Verified findings are always labeled
+          as such. A hypothesis stays a hypothesis until it has been tested in practice.
+        </li>
+      </ul>
+
+      <h2>Our approach to CTF</h2>
+      <p>
+        We treat competitions as training grounds and as a source of valuable real-world material.
+        After every event we compile and publish the challenges with the most to teach — with full
+        solutions, including the approaches that failed. Difficulty labels describe the challenge,
+        not the reader.
+      </p>
+
+      <h2>Technical principles</h2>
+      <ul>
+        <li>Write for peers, not for show.</li>
+        <li>Provide the tools, versions, and commands needed to reproduce the work.</li>
+        <li>Publish only what can be verified; withhold what has not been.</li>
+      </ul>
+
+      <h2>Commitment to responsible research</h2>
+      <p>
+        We follow coordinated disclosure. Vulnerability details affecting live systems are
+        published only after a patch exists, or are withheld deliberately — and that status is
+        always stated clearly on the article itself. We never disclose credentials, private data,
+        or anything that would put unpatched systems at unnecessary risk.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getUI, formatDate, localePath, type Locale } from '@/i18n/ui';
+import { slugOf } from '@/lib/content';
+
+interface Props {
+  title: string;
+  /** Structurally typed so writeups and research entries both fit. */
+  entries: { id: string; data: { title: string; publishedAt: Date; locale: Locale } }[];
+  basePath: '/writeups' | '/research';
+  locale?: Locale;
+}
+const { title, entries, basePath, locale = 'en' } = Astro.props;
+const t = getUI(locale);
+---
+
+{entries.length > 0 && (
+  <section class="mt-14 border-t border-line pt-8" data-pagefind-ignore>
+    <h2 class="label-mono text-muted">{title}</h2>
+    <ul class="mt-5 divide-y divide-line">
+      {entries.map((entry) => (
+        <li>
+          <a
+            href={localePath(`${basePath}/${slugOf(entry)}`, entry.data.locale)}
+            class="group flex flex-col gap-1 py-4 transition-colors duration-150 sm:flex-row sm:items-baseline sm:gap-6"
+          >
+            <span class="font-display text-base font-medium text-ink transition-colors duration-150 group-hover:text-accent-bright">
+              {entry.data.title}
+            </span>
+            <span class="label-mono ms-auto shrink-0 text-muted" dir="ltr">
+              {formatDate(entry.data.publishedAt, locale)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

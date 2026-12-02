@@ -1,0 +1,37 @@
+---
+import { getUI, type Locale } from '@/i18n/ui';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import { achievements } from '@/data/achievements';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const t = getUI(locale);
+const allPlaceholder = achievements.every((a) => a.placeholder);
+---
+
+<section class="border-b border-line">
+  <div class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+    <SectionHeader index="04" label={t['section.competitions']} />
+
+    {allPlaceholder && (
+      <p class="label-mono mt-6 border border-dashed border-accent px-4 py-2.5 text-accent-bright">
+        {t['achievements.placeholderNote']}
+      </p>
+    )}
+
+    <div class="mt-8 border border-line">
+      {achievements.map((a) => (
+        <div
+          class="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-line px-5 py-4 last:border-0 sm:flex-nowrap"
+        >
+          <span class="font-mono text-xs text-muted" dir="ltr">{a.date}</span>
+          <span class="font-display text-base font-semibold text-ink" dir="auto">{a.event}</span>
+          <span class="text-sm text-accent-bright" dir="auto">{a.result}</span>
+          <span class="ms-auto text-xs text-muted" dir="auto">{a.scope}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

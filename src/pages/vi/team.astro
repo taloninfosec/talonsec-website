@@ -1,0 +1,25 @@
+---
+import { getMembers } from '@/lib/content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MemberCard from '@/components/content/MemberCard.astro';
+import { getUI } from '@/i18n/ui';
+
+const locale = 'vi';
+const t = getUI(locale);
+const members = await getMembers();
+---
+
+<BaseLayout title={`${t['team.title']} — TalonSec`} description={t['team.description']} locale={locale} alternateUrl="/team">
+  <div class="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+    <header class="max-w-2xl">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">{t['team.title']}</h1>
+      <p class="mt-4 leading-relaxed text-muted">{t['team.description']}</p>
+    </header>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {members.map((member) => (
+        <MemberCard member={member} locale={locale} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

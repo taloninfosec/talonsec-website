@@ -1,0 +1,50 @@
+---
+import { getWriteups, uniqueValues } from '@/lib/content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SearchBar from '@/components/ui/SearchBar.astro';
+import FilterPanel from '@/components/ui/FilterPanel.astro';
+import WriteupCard from '@/components/content/WriteupCard.astro';
+import { getUI } from '@/i18n/ui';
+
+const locale = 'en';
+const t = getUI(locale);
+const writeups = await getWriteups(locale);
+
+const categories = ['web', 'pwn', 'crypto', 'forensics', 'osint', 'misc'];
+const difficulties = uniqueValues(writeups, (d) => d.difficulty);
+const competitions = uniqueValues(writeups, (d) => d.competition);
+---
+
+<BaseLayout title={`${t['writeups.title']} — TalonSec`} description={t['writeups.description']} locale={locale}>
+  <div class="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+    <header class="max-w-2xl">
+      <h1 class="font-display text-4xl font-bold tracking-tight text-ink">{t['writeups.title']}</h1>
+      <p class="mt-4 leading-relaxed text-muted">{t['writeups.description']}</p>
+    </header>
+
+    <div class="mt-10 border border-line bg-surface p-5">
+      <SearchBar locale={locale} mode="writeups" />
+      <FilterPanel
+        categories={categories}
+        difficulties={difficulties}
+        competitions={competitions}
+        locale={locale}
+      />
+    </div>
+
+    <div data-archive-meta>
+      <p class="label-mono mt-10 text-muted" dir="ltr">
+        $ ls writeups | wc -l → <span data-archive-count>{writeups.length}</span> · {t['writeups.sortNote']}
+      </p>
+      <p data-archive-empty class="hidden border border-dashed border-accent px-4 py-3 text-sm text-accent-bright">
+        {t['archive.empty']}
+      </p>
+    </div>
+
+    <div data-archive class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {writeups.map((entry) => (
+        <WriteupCard entry={entry} locale={locale} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

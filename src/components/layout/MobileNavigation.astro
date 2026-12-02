@@ -1,0 +1,73 @@
+---
+import { getUI, localePath, type Locale } from '@/i18n/ui';
+
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const t = getUI(locale);
+
+const links = [
+  { href: '/', key: 'nav.home' },
+  { href: '/writeups', key: 'nav.writeups' },
+  { href: '/research', key: 'nav.research' },
+  { href: '/team', key: 'nav.team' },
+  { href: '/about', key: 'nav.about' },
+] as const;
+
+const current = Astro.url.pathname;
+const isActive = (href: string) => {
+  const target = localePath(href, locale);
+  if (target === localePath('/', locale)) return current === target;
+  return current === target || current.startsWith(target + '/');
+};
+---
+
+<!-- Mobile menu toggle — lives inside the Navbar's right slot -->
+<button
+  id="menu-toggle"
+  type="button"
+  class="inline-flex h-10 w-10 items-center justify-center border border-line text-ink md:hidden"
+  aria-expanded="false"
+  aria-controls="mobile-menu"
+  aria-label={t['a11y.openMenu']}
+>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
+  </svg>
+</button>
+
+<!-- Mobile menu panel -->
+<div id="mobile-menu" class="hidden border-b border-line bg-surface md:hidden">
+  <nav aria-label="Mobile" class="mx-auto flex w-full max-w-6xl flex-col px-5 py-4 sm:px-8">
+    {links.map((link) => (
+      <a
+        href={localePath(link.href, locale)}
+        aria-current={isActive(link.href) ? 'page' : undefined}
+        class={`border-b border-line py-3.5 font-display text-base font-medium last:border-0 ${
+          isActive(link.href) ? 'text-accent-bright' : 'text-ink'
+        }`}
+      >
+        {t[link.key]}
+      </a>
+    ))}
+
+    <a
+      href={locale === 'en' ? '/vi/' : '/'}
+      class="label-mono mt-3 w-fit border border-line px-2.5 py-1.5 text-muted"
+    >
+      {locale === 'en' ? 'Tiếng Việt' : 'English'}
+    </a>
+  </nav>
+</div>
+
+<script>
+  const btn = document.getElementById('menu-toggle');
+  const panel = document.getElementById('mobile-menu');
+
+  btn?.addEventListener('click', () => {
+    if (!panel) return;
+    const isOpen = !panel.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', String(isOpen));
+  });
+</script>

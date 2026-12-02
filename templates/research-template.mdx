@@ -1,0 +1,64 @@
+---
+# ════════════════════════════════════════════════════════════════
+# RESEARCH TEMPLATE — copy, rename, fill in.
+# File name becomes the URL: my-study.mdx → /research/my-study
+# ════════════════════════════════════════════════════════════════
+
+title: "Study Title: Scope or System Name"
+description: "Abstract-style summary shown on cards and search results."
+locale: en
+category: vuln-research       # vuln-research | source-analysis | web | reverse-engineering | tooling | investigation
+author: your-handle
+publishedAt: 2026-11-29
+# updatedAt: 2026-12-01
+
+# When applicable:
+affectedSoftware:
+  - name: "Example Software"
+    versions: "< 2.4.0"
+disclosureStatus: coordinated # none | coordinated | patched | unpatched
+# cveId: "CVE-2026-XXXXX"
+
+references:
+  - title: "RFC or advisory title"
+    url: https://example.com
+
+featured: false
+draft: false
+---
+
+## Abstract
+
+What was studied and the one-paragraph outcome.
+
+## Methodology
+
+How the work was done, numbered — so results can be checked, not just trusted.
+State explicitly what was tested in labs vs. observed in the wild.
+
+## Findings
+
+Use the callout convention to separate facts from guesses:
+
+<div class="finding">
+  <span class="finding-label">Confirmed finding</span>
+  What was reproduced and verified.
+</div>
+
+<div class="finding">
+  <span class="finding-label">Working hypothesis</span>
+  <em>Unconfirmed.</em> What is suspected but not yet tested.
+</div>
+
+## Discussion
+
+Context, vendor response, why it matters.
+
+## Disclosure notes
+
+Status, timeline, what is intentionally withheld and why. Never publish
+credentials, private data, or details that endanger unpatched systems.
+
+## References
+
+- [Source](https://example.com)

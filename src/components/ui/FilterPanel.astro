@@ -1,0 +1,132 @@
+---
+import { getUI, type Locale } from '@/i18n/ui';
+
+interface Props {
+  categories: string[];
+  difficulties: string[];
+  competitions: string[];
+  locale?: Locale;
+}
+const { categories, difficulties, competitions, locale = 'en' } = Astro.props;
+const t = getUI(locale);
+---
+
+<div class="mt-8 flex flex-col gap-5" data-filter-panel>
+  <div>
+    <p class="label-mono text-muted">{t['writeups.filterCategory']}</p>
+    <div class="mt-2.5 flex flex-wrap gap-2">
+      {categories.map((category) => (
+        <button
+          type="button"
+          data-filter="category"
+          data-value={category}
+          aria-pressed="false"
+          dir="ltr"
+          class="label-mono border border-line px-3 py-1.5 text-muted transition-colors duration-150 hover:border-accent hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent-bright"
+        >
+          {category}
+        </button>
+      ))}
+      <button
+        type="button"
+        data-filter-reset
+        class="label-mono px-2 py-1.5 text-muted underline-offset-4 transition-colors duration-150 hover:text-accent-bright hover:underline"
+      >
+        {t['archive.showAll']}
+      </button>
+    </div>
+  </div>
+
+  {(difficulties.length > 0 || competitions.length > 0) && (
+    <div class="flex flex-wrap gap-6">
+      {difficulties.length > 0 && (
+        <div class="min-w-40">
+          <label for="filter-difficulty" class="label-mono text-muted">
+            {t['writeups.filterDifficulty']}
+          </label>
+          <select
+            id="filter-difficulty"
+            data-filter="difficulty"
+            class="mt-2 h-10 w-full border border-line bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
+          >
+            <option value="">—</option>
+            {difficulties.map((d) => <option value={d}>{d}</option>)}
+          </select>
+        </div>
+      )}
+
+      {competitions.length > 0 && (
+        <div class="min-w-40">
+          <label for="filter-competition" class="label-mono text-muted">
+            {t['writeups.filterCompetition']}
+          </label>
+          <select
+            id="filter-competition"
+            data-filter="competition"
+            class="mt-2 h-10 w-full border border-line bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
+          >
+            <option value="">—</option>
+            {competitions.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+      )}
+    </div>
+  )}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter-panel]').forEach((panel) => {
+    const pills = Array.from(panel.querySelectorAll<HTMLButtonElement>('button[data-filter="category"]'));
+    const difficulty = panel.querySelector<HTMLSelectElement>('select[data-filter="difficulty"]');
+    const competition = panel.querySelector<HTMLSelectElement>('select[data-filter="competition"]');
+    const reset = panel.querySelector<HTMLButtonElement>('[data-filter-reset]');
+
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-archive-item]'));
+    const count = document.querySelector<HTMLElement>('[data-archive-count]');
+    const empty = document.querySelector<HTMLElement>('[data-archive-empty]');
+    if (items.length === 0) return;
+
+    const activeCategories = new Set<string>();
+
+    const apply = () => {
+      let visible = 0;
+      for (const item of items) {
+        const matchCategory =
+          activeCategories.size === 0 || activeCategories.has(item.dataset.category ?? '');
+        const matchDifficulty = !difficulty?.value || item.dataset.difficulty === difficulty.value;
+        const matchCompetition =
+          !competition?.value || item.dataset.competition === competition.value;
+        const show = matchCategory && matchDifficulty && matchCompetition;
+        item.classList.toggle('hidden', !show);
+        if (show) visible++;
+      }
+      if (count) count.textContent = String(visible);
+      empty?.classList.toggle('hidden', visible !== 0);
+    };
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const value = pill.dataset.value ?? '';
+        if (activeCategories.has(value)) {
+          activeCategories.delete(value);
+          pill.setAttribute('aria-pressed', 'false');
+        } else {
+          activeCategories.add(value);
+          pill.setAttribute('aria-pressed', 'true');
+        }
+        apply();
+      });
+    });
+
+    difficulty?.addEventListener('change', apply);
+    competition?.addEventListener('change', apply);
+
+    reset?.addEventListener('click', () => {
+      activeCategories.clear();
+      pills.forEach((p) => p.setAttribute('aria-pressed', 'false'));
+      if (difficulty) difficulty.value = '';
+      if (competition) competition.value = '';
+      apply();
+    });
+  });
+</script>
