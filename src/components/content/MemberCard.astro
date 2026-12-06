@@ -45,7 +45,7 @@ const initials = name
     </div>
   </div>
 
-  <p class="grow px-5 pb-4 text-sm leading-relaxed text-muted">{biography}</p>
+  {biography && <p class="grow px-5 pb-4 text-sm leading-relaxed text-muted">{biography}</p>}
 
   {interests.length > 0 && (
     <div class="px-5 pb-4">
