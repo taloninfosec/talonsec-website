@@ -74,7 +74,7 @@ const members = defineCollection({
     locale: locale.default('en'),
     avatar: z.string().optional(),
     interests: z.array(z.string()).default([]),
-    biography: z.string(),
+    biography: z.string().optional(),
     publicProfiles: z.array(z.object({ platform: z.string(), url: z.url() })).default([]),
     featured: z.boolean().default(false),
     demo: z.boolean().default(false),
