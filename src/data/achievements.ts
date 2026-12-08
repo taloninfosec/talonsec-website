@@ -18,5 +18,12 @@ export const achievements: Achievement[] = [
     scope: 'International',
     date: '2026-12',
     placeholder: false,
+  }, 
+  {
+    event: 'bi0s CTF 2026',
+    result: '52rd place',
+    scope: 'International',
+    date: '2026-12',
+    placeholder: false,
   },
 ];
