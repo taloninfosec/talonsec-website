@@ -145,7 +145,7 @@ for idx in [7, 6, 8, 5, 9, 4, 10, 3, 11, 2, 12, 1, 0]:
         break
 ```
 
-On the deployed instance, `envp[7]` was `FLAG=bi0sctf{...}` — the `write(1, envp[7], 0x80)` call leaks it straight back over the socket, `exit(0)` satisfies `runner`'s forwarding gate, and the flag comes back on the wire.
+On the deployed instance, `envp[7]` was `FLAG=bi0sctf{KfK3Zx7Ka/3QAI26LfhvnQ==}` — the `write(1, envp[7], 0x80)` call leaks it straight back over the socket, `exit(0)` satisfies `runner`'s forwarding gate, and the flag comes back on the wire.
 
 ### Why this was a shortcut, not the intended path
 
