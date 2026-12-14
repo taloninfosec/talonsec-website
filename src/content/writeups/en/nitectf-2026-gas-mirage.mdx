@@ -1,0 +1,342 @@
+---
+title: "Gas Mirage: Reversing a 283-Byte EVM Machine"
+description: "An offline Osaka-EVM puzzle solved by recovering a calldata-controlled jump, a self-call integrity check, and the exact gas window."
+locale: en
+category: web
+competition: NiteCTF 2026
+difficulty: medium
+author: sakuya0x378
+publishedAt: 2026-12-14
+tags: [ethereum, evm, bytecode, gas, web3]
+featured: false
+draft: false
+---
+
+## Introduction
+
+Gas Mirage was an offline Web3 challenge. We were given a single 283-byte
+EVM runtime bytecode blob and a short hint:
+
+> The meter never lies...........Or does it?
+> A machine of 283 bytes.
+> Somewhere between input and execution lies a path that was never meant to be
+> found by a mere mortal.
+> Find the offering it accepts: a single transaction, its calldata and its gas
+> limit.
+> The machine must succeed, its inner voice must return, and its outer shell
+> must reach STOP.
+
+There was no RPC. The challenge explicitly required running the bytecode
+locally on an **Osaka** EVM. The goal was to recover an 8-byte calldata value
+and a transaction gas limit that make the contract execute its success path.
+
+## Initial Analysis
+
+The attachment contained two files:
+
+```text
+README.md
+bytecode.txt
+```
+
+The bytecode begins with `0x33 0x30 0x14`, which is immediately recognizable:
+
+```text
+CALLER
+ADDRESS
+EQ
+```
+
+So the contract has two execution paths:
+
+1. **Outer path** — caller is not the contract itself.
+2. **Inner path** — caller is the contract itself, used by a self-call.
+
+A small Python disassembler (just a PUSH-aware opcode table and a linear
+scan — the contract has no dynamic jump tables to defeat it) recovers the
+full control flow. The important parts:
+
+```text
+0x00: CALLER
+0x01: ADDRESS
+0x02: EQ
+0x03: PUSH2 0x00cb
+0x06: JUMPI                 ; self-call -> inner path at 0xcb
+
+0x07: CALLDATASIZE
+0x08: PUSH1 0x08
+0x0a: XOR
+0x0b: PUSH2 0x0038
+0x0e: JUMPI                 ; calldatasize != 8 -> revert
+
+...                         ; compute jump target from calldata + gas
+
+0x48: JUMPDEST              ; outer success path
+...                         ; self-call
+...                         ; gas range check
+...                         ; KECCAK256 / LOG0
+0xca: STOP
+```
+
+The opcodes at `0x48` perform a `CALL` back to `ADDRESS`, copying the first
+eight bytes of calldata into memory and using them as the inner calldata.
+
+## Investigation
+
+### 1. The outer jump target
+
+The code before `0x48` is an obfuscated computed jump. Label the eight
+calldata bytes `c0..c7`. Let:
+
+- `R = c0<<24 | c1<<16 | c2<<8 | c3`, the first four bytes as a 32-bit value
+  (recovered via `CALLDATALOAD` + two `SHR`s).
+- `sel16 = R & 0xffff = c2<<8 | c3` — only the **low 16 bits** of `R` survive
+  into the final jump target (the computation ends with `AND 0xffff`), so
+  only `c2` and `c3` actually matter here, even though `R` is built from all
+  four bytes.
+- `k = sel16 & 0x3ff` (0–1023).
+- The `MSTORE` right after is at byte offset `k * 32` — this is the trick:
+  the contract deliberately pays Yul/EVM **memory-expansion gas**, which
+  grows roughly quadratically with `k`, and reads that cost back with two
+  `GAS` opcodes bracketing the `MSTORE`.
+
+The gas difference between the two `GAS` reads is:
+
+```text
+diff(k) = 8 + 3*(k+1) + floor((k+1)^2 / 512)
+```
+
+(`3*(k+1) + floor((k+1)^2/512)` is the standard EVM memory-expansion cost for
+growing memory to `(k+1)` words from empty; the `+8` covers the static costs
+of the `SWAP2`, `MSTORE`, and the second `GAS` opcode's own 2 gas, all of
+which execute between the two gas readings.)
+
+The jump target is then:
+
+```text
+target = (diff(k) ^ sel16 ^ 0x1ce0) & 0xffff
+```
+
+The only `JUMPDEST` that leads anywhere useful is `0x48` (the others reachable
+this way are dead `PUSH0 PUSH0 REVERT` stubs). Setting `target = 0x48` gives:
+
+```text
+sel16 = diff(k) ^ 0x1ce0 ^ 0x0048
+```
+
+Because `diff(k)` itself depends on `k = sel16 & 0x3ff`, this is a small
+self-consistency problem. Brute-forcing all 1024 values of `k` finds exactly
+one solution:
+
+```python
+def solve():
+    for k in range(1024):
+        w = k + 1
+        mem = 3 * w + (w * w) // 512
+        diff = (8 + mem) & 0xffff
+        sel16 = diff ^ 0x1ce0 ^ 0x0048
+        if (sel16 & 0x3ff) == k:
+            return k, mem, diff, sel16
+
+print(solve())
+# (996, 4932, 0x134c, 0x0fe4)
+```
+
+So calldata bytes 2 and 3 must be `0f e4`. We confirmed this independently by
+instrumenting an EVM and reading back the real gas delta for `k = 996`
+directly from execution (`4940`, matching `8 + 4932` exactly) rather than
+trusting the hand derivation alone — see Solution for how.
+
+### 2. The inner self-call check
+
+The inner path at `0xcb` first re-checks `CALLER == ADDRESS` (so it can only
+run from the contract's own self-call), then validates the same 8 bytes.
+With `b4..b7` meaning `c4..c7`:
+
+```text
+c4 = c0 ^ c1 ^ c7
+c5 = c1 ^ c2 ^ c7
+c6 = c2 ^ c3 ^ c7
+```
+
+**Correction worth flagging:** `c7` is used in this XOR check, but the loop
+counter that follows is **`c4`**, not `c7` — the bytecode does a fresh
+`CALLDATALOAD(4)` and shifts out only the first of those four bytes. Since
+`c4` is already pinned by the equation above (`c4 = c0 ^ c1 ^ c7`), its value
+— and therefore the loop's iteration count — isn't independently
+choosable; it falls out of whatever `c0`, `c1`, `c7` you pick. For our chosen
+bytes this comes out to `c4 = 0x6e = 110` iterations of a trivial
+decrement loop, not zero.
+
+### 3. The gas window
+
+After the self-call returns, the outer path reads:
+
+```text
+g1 = GAS()
+```
+
+and requires `b0b1 < g1 < b0b1 + 16`, where `b0b1 = c0<<8 | c1` (the first
+two calldata bytes as a 16-bit number). This is the "meter never lies" part:
+the remaining gas must land in a narrow 16-gas window.
+
+**This is where a purely hand-derived gas count goes wrong.** By this point
+in the trace there's a nested self-`CALL` (with its own access-list and
+stipend accounting) and the 110-iteration loop from the correction above —
+both easy to miscount by hand, and both sit between the two things you
+actually need (the calldata bytes and the final gas limit). Rather than
+continue the derivation on paper, we measured the real, cumulative gas
+consumed up to the `g1` read directly from an EVM trace with our chosen
+calldata and treated that measured constant as ground truth — see Solution.
+
+## Solution
+
+Choose the convenient values from the two equations above:
+
+```text
+c2c3 (sel16) = 0x0fe4
+b0b1         = 0x4e20   (20000)
+c7           = 0x00
+```
+
+Then:
+
+```text
+c4 = 0x4e ^ 0x20 ^ 0x00 = 0x6e
+c5 = 0x20 ^ 0x0f ^ 0x00 = 0x2f
+c6 = 0x0f ^ 0xe4 ^ 0x00 = 0xeb
+```
+
+Complete calldata:
+
+```text
+0x4e200fe46e2feb00
+```
+
+### Finding the real gas window
+
+We did not have an Osaka client available, so we verified everything against
+a Python EVM (`py-evm`, Prague ruleset — the newest fork its gas schedule
+ships, and the closest practical stand-in for the opcodes this contract
+actually touches: `SHR`, `GAS`, `CALL`, `MSTORE`, `KECCAK256`, `LOG0`, none of
+which have been repriced since Cancun). If you reproduce this against a real
+Osaka client and the exact numbers below don't line up, re-run the sweep
+below against your own target — the window is a function of precise,
+hardfork-sensitive gas accounting, not something to hardcode blindly.
+
+```python
+# harness.py — minimal in-process EVM to brute-force the gas window.
+from eth.vm.forks import PragueVM
+from eth.chains.base import MiningChain
+from eth.db.atomic import AtomicDB
+from eth.vm.message import Message
+from eth.vm.transaction_context import BaseTransactionContext
+from eth_utils import to_wei, decode_hex
+
+CODE = decode_hex(open("bytecode.txt").read().strip())
+SENDER = b"\x11" * 20
+CONTRACT = b"\x00" * 19 + b"\xc0"
+
+class Chain(MiningChain):
+    vm_configuration = ((0, PragueVM),)
+    chain_id = 1
+
+chain = Chain.from_genesis(
+    AtomicDB(),
+    dict(difficulty=0, gas_limit=30_000_000, timestamp=1_700_000_000),
+    {
+        SENDER: {"balance": to_wei(1000, "ether"), "nonce": 0, "code": b"", "storage": {}},
+        CONTRACT: {"balance": 0, "nonce": 0, "code": CODE, "storage": {}},
+    },
+)
+
+def call(calldata: bytes, gas_limit: int):
+    state = chain.get_vm().state
+    msg = Message(gas=gas_limit, to=CONTRACT, sender=SENDER, value=0, data=calldata, code=CODE)
+    ctx = BaseTransactionContext(origin=SENDER, gas_price=1)
+    return state.computation_class.apply_computation(state, msg, ctx)
+
+calldata = bytes.fromhex("4e200fe46e2feb00")
+for gl in range(27800, 27950):
+    comp = call(calldata, gl)
+    if not comp.is_error and comp.get_log_entries():
+        print(gl, "OK", comp.get_log_entries()[0][2])
+```
+
+This finds a clean success window of **`gasLimit` in `[27892, 27906]`**
+(15 values, matching the 15-value-wide `20001 <= g1 <= 20015` window the
+bytecode checks for) — not the `46508–46522` a hand count would suggest. We
+verified the full window boundary-to-boundary and picked `27899` as our
+submitted value.
+
+### Reproduction
+
+With a real Osaka client (preferred if you have one):
+
+```bash
+anvil --hardfork osaka
+
+# The attachment is runtime code, so install it with anvil_setCode.
+cast rpc anvil_setCode \
+  0x00000000000000000000000000000000000000c0 \
+  "$(cat bytecode.txt)"
+
+cast send \
+  0x00000000000000000000000000000000000000c0 \
+  0x4e200fe46e2feb00 \
+  --gas-limit 27899 \
+  --private-key <anvil-private-key> \
+  --rpc-url http://127.0.0.1:8545
+```
+
+Or, without one, run `harness.py` above — it reproduces the full exploit
+in-process and prints the log data directly:
+
+```text
+27892 OK b'nite{b0ul3vard_0f_br0k3n_0pc0de5}'
+27899 OK b'nite{b0ul3vard_0f_br0k3n_0pc0de5}'
+27906 OK b'nite{b0ul3vard_0f_br0k3n_0pc0de5}'
+```
+
+The transaction succeeds and emits a `LOG0` whose 33-byte data decodes to:
+
+```text
+nite{b0ul3vard_0f_br0k3n_0pc0de5}
+```
+
+## Root Cause
+
+This is a puzzle rather than a conventional vulnerability. The contract uses
+gas consumption as part of its jump calculation, and it lets the caller
+choose the gas window through the first two calldata bytes. Once the
+gas-dependent jump equation and the self-call integrity check are recovered,
+the calldata and gas limit fall out — but getting the *exact* gas limit right
+requires either very careful, instruction-by-instruction gas accounting
+(including nested-call and loop-iteration costs most people will get wrong
+at least once) or just measuring it directly against a real EVM.
+
+The important subtlety is that the bytecode is **runtime code**, not creation
+code. Deploying it as a normal contract constructor reverts because the
+constructor call has empty calldata and fails the `calldatasize == 8` check.
+Locally it must be installed with `anvil_setCode` (or, as here, constructed
+directly as account code in an in-process EVM).
+
+## Lessons Learned
+
+- EVM jump targets are just integers. Obfuscated control flow can often be
+  reduced to a few algebraic constraints.
+- Gas is observable inside the EVM and can be used as an input to program
+  logic. Exact hardfork behavior matters when reproducing such puzzles.
+- Always distinguish runtime bytecode from creation bytecode when emulating a
+  contract locally.
+- When a solution depends on an exact, multi-step gas count, verify the final
+  number against a real (or emulated) EVM rather than trusting hand
+  arithmetic through a self-call and a loop — it's very easy to be off by an
+  order of magnitude and still have "plausible-looking" reasoning.
+
+## References
+
+- [EVM opcodes and gas costs](https://www.evm.codes/)
+- [EIP-150: Gas cost changes and the 63/64 rule](https://eips.ethereum.org/EIPS/eip-150)
+- [py-evm](https://github.com/ethereum/py-evm)
+- [Foundry / Anvil](https://book.getfoundry.sh/)
